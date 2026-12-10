@@ -58,7 +58,7 @@ Huzur, zihninize dinginlik, kalbinize şifa ve gününüze berraklık katan; reh
 ## 📱 Android APK İndirme
 
 En güncel sürüm Android APK dosyasını doğrudan indirip cihazınıza yükleyebilirsiniz:
-- **Doğrudan İndirme:** [`Huzur-v2.0.0-release.apk`](Huzur-v2.0.0-release.apk)
+- **Doğrudan İndirme:** [Releases sayfasından en son APK](https://github.com/mraery/huzur/releases/latest)
 - **GitHub Sürümleri:** [Releases v2.0.0](https://github.com/mraery/huzur/releases)
 
 ---
