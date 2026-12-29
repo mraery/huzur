@@ -1,69 +1,68 @@
-# ✨ Huzur v2.0 - Bütünsel Meditasyon, Nefes & Farkındalık Platformu
+# 🪷 Huzur v3.0 - Bütünsel Meditasyon, Nefes & Farkındalık Platformu
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.13+-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.0+-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![Android APK](https://img.shields.io/badge/Android-APK%20İndir-3DDC84?logo=android&logoColor=white)](https://github.com/mraery/huzur/releases)
+[![Android APK](https://img.shields.io/badge/Android-APK%20İndir-3DDC84?logo=android&logoColor=white)](https://github.com/mraery/huzur/releases/latest)
 [![Offline](https://img.shields.io/badge/Offline-100%25%20Çevrimdışı-10B981)](#)
-[![Web Audio](https://img.shields.io/badge/Web%20Audio-Gerçek%20Zamanlı%20Sentezleyici-8B5CF6)](#)
+[![Web Audio](https://img.shields.io/badge/Web%20Audio-8%20Katmanlı%20Sentezleyici-8B5CF6)](#)
 
-Huzur, zihninize dinginlik, kalbinize şifa ve gününüze berraklık katan; rehberli meditasyonlar, interaktif nefes koçu, çok kanallı ambiyans mikseri, günlük olumlamalar ve ruh hali takibi içeren **bütünsel bir meditasyon süper-uygulamasıdır**.
+Huzur, zihninize dinginlik, kalbinize şifa ve gününüze berraklık katan; rehberli meditasyonlar, serbest zen zamanlayıcısı, interaktif nefes koçu, **8 katmanlı doğa & şifa ses mikseri**, 3D günlük olumlamalar, ruh hali takibi ve şükran günlüğü içeren **%100 çevrimdışı bütünsel bir meditasyon uygulamasıdır**.
 
 ---
 
-## 🌟 5 Temel Modül & Genişletilmiş Özellikler
+## ✨ v3.0.0 Yenilikleri & Geliştirmeleri
 
-### 🧘 1. Rehberli Meditasyon Seansları
-- **🌙 Derin Uykuya Geçiş (10 Dk):** Günün zihinsel yükünü geride bırakıp huzurlu bir uykuya dalma rehberliği.
-- **🌅 Sabah Tazelenmesi & Güne Niyet (5 Dk):** Güne açık bir zihin, pozitif enerji ve net bir niyetle başlangıç.
-- **🛡️ Hızlı Stres & Kaygı Savar (3 Dk):** Panik, baskı ve zihinsel sıkışıklığı 3 dakikada eriten acil sükunet protokolü.
-- **🎯 Derin Odaklanma & Zihinsel Akış (Flow State) (7 Dk):** Çalışma veya öğrenme öncesi bölünmemiş dikkat sağlama.
-- **🫀 Derin Beden Taraması (Body Scan) (10 Dk):** Baştan ayağa tüm kas gruplarını gevşetme egzersizi.
-- **🕊️ Öz Şefkat & Affetme (Metta) (7 Dk):** Kendine duyulan sert eleştirileri yumuşatma, içsel sıcaklık meditasyonu.
-- **🏔️ Dağ Gibi Sarsılmaz Meditasyonu (8 Dk):** Olaylar ve fırtınalar karşısında vakur ve sağlam kalma tefekkürü.
-- **Tam Ekran Zen Oynatıcı:** Zamanlayıcı dairesi, adım adım rehberlik metinleri ve Tibet çanağı (Singing Bowl) gongu.
+- 📴 **Gerçek %100 Çevrimdışı Deneyim:** Harici Tailwind CDN bağımlılığı tamamen kaldırıldı; yerel derlenmiş `tailwind.css` pakete gömüldü. İnternetsiz ortamda anında açılır.
+- 📱 **Doğal Android Entegrasyonu (Flutter + Kotlin Köprüsü):**
+  - **Ekranı Açık Tutma (Wakelock):** Meditasyon ve nefes egzersizleri boyunca ekran otomatik olarak açık kalır.
+  - **Galeriye Kaydetme & Paylaşma:** 1080×1920 Hikaye formatındaki olumlama kartlarını doğrudan Android Galeri'ye (`Pictures/Huzur`) kaydedin veya Instagram/WhatsApp üzerinden paylaşın.
+  - **Dokunsal Geri Bildirim (Haptic):** Nefes faz geçişlerinde, kart kaydırmada ve seans tamamlandığında yumuşak titreşim.
+  - **Akıllı Geri Tuşu:** Açık modalları ve sekmeleri kademeli kapatır, ana ekranda çift basışla çıkış onayı ister.
+- 🧘 **10 Rehberli Seans + Serbest Zen Zamanlayıcısı:** *Zihin Detoksu*, *Akşam Şükranı* ve *Theta Yaratıcı Akış* eklendi; kategori filtreleri, günün saatine göre dinamik öneri, adım noktaları, sesli okuma (TTS) ve ara çanlı serbest zamanlayıcı eklendi.
+- 🌬️ **Geliştirilmiş İnteraktif Nefes Koçu:** *Fizyolojik İç Çekiş (2-1-6)* dahil 6 teknik, faz süresine tam senkronize küre animasyonu, dairesel ilerleme halkası, hedef döngü seçici ve yumuşak nefes ses işaretleri.
+- 🎶 **8 Katmanlı Gerçek Zamanlı Ses Mikseri:** Yeni **Orman Rüzgarı** ve **6Hz Theta Binaural** kanalları, ana ses kontrolü, canlı ses dalgası görselleştirici ve geri sayımlı uyku zamanlayıcısı.
+- ✨ **3D Olumlama Kartları & Kişisel Kartlar:** 3 katmanlı 3D kart destesi, canlı kaydırma rozetleri, kendi kişisel olumlamanı ekleme/silme, panoya kopyalama ve görsel önizleme.
+- 📊 **Gerçek Günlük Seri, Haftalık Takvim & Şükran Geçmişi:** Otomatik ardışık gün takibi, 7 günlük farkındalık takvimi, ruh haline göre tek dokunuşla seans başlatma ve geçmiş şükran günlüklerini görüntüleme.
 
-### 🌬️ 2. İnteraktif Nefes Koçu (Breathwork Coach)
-- **🌙 4-7-8 Tekniği:** 4s Al, 7s Tut, 8s Ver (Parasempatik sinir sistemini devreye sokan doğal sakinleştirici).
-- **📦 Kutu Nefesi (Box 4-4-4-4):** 4s Al, 4s Tut, 4s Ver, 4s Bekle (Navy SEALs sakinlik ve keskin odak tekniği).
-- **⚖️ 4-4 Denge Nefesi (Sama Vritti):** 4s Al, 4s Ver (Kalp ritmi ve sinir sistemi uyumu).
-- **🍃 7-11 Sakinleşme Nefesi:** 7s Al, 11s Ver (Uzun nefes verişle kalp hızını düşürme).
-- **⚡ Canlandırıcı Sabah Nefesi:** 2s Al, 2s Ver (Hızlı oksijen ve uyanış).
-- **Dinamik Büyüyüp Küçülen Işık Küresi:** Canlı animasyonlu görsel geri bildirim, döngü ve süre sayacı.
+---
 
-### ✨ 3. 3D Olumlama Kartları & Tefekkür
-- 6 farklı yaşam alanında (İç Huzur, Öz Sevgi, Bolluk/Başarı, Şükran, Sağlık, Cesaret) 100+ derin olumlama.
-- 3D Matrix çevirme ve dokunsal kaydırma (swipe) mekaniği.
-- Tek tıkla 1080x1920 yüksek çözünürlüklü Instagram Hikayesi / Duvar Kağıdı olarak PNG indirme.
-- Kişisel niyet ve olumlamalarını ekleyebilme.
+## 🌟 5 Temel Modül
 
-### 🎶 4. Çok Kanallı Ambiyans & Ses Mikseri
-- Harici dosya indirmeden, saf Web Audio API sentezleyicisi ile üretilen gerçek zamanlı sesler:
-  - 🏕️ Kamp Ateşi & Sıcak Çatırtı
-  - 🦗 Gece Ormanı & Cırcır Böcekleri
-  - 🌧️ Yağmur Damlaları & Akan Dere
-  - 🎹 432Hz Huzur Piyanosu (Meditatif Akorlar)
-  - 🌊 Sakin Okyanus Dalgaları
-  - 🔔 Tibet Şifa Çanağı (Singing Bowl)
-- Bağımsız ses seviyesi çubukları, tek tıkla hazır şablonlar (Gece Kampı, Gece Ormanı, Yağmur vb.).
-- **Uyku Zamanlayıcısı (Sleep Timer):** Belirlenen süre sonunda sesi yavaşça kısarak durdurma.
+### 🧘 1. Rehberli Meditasyon & Serbest Zamanlayıcı
+- 🌙 **Derin Uykuya Geçiş (10 Dk)** · 🌅 **Sabah Tazelenmesi (5 Dk)** · 🛡️ **Hızlı Stres Savar (3 Dk)**
+- 🎯 **Derin Odaklanma (7 Dk)** · 🫀 **Beden Taraması (10 Dk)** · 🕊️ **Öz Şefkat / Metta (7 Dk)**
+- 🏔️ **Dağ Gibi Sarsılmaz (8 Dk)** · 🌿 **Zihin Detoksu (5 Dk)** · ✨ **Akşam Şükranı (6 Dk)** · 🌌 **Theta Yaratıcı Akış (8 Dk)**
+- ⏱️ **Serbest Zen Zamanlayıcısı:** 3–30 dk arası süre, ara Tibet çanı (her 2 veya 5 dk) ve arka plan ambiyansı seçimi.
 
-### 📊 5. Ruh Hali, Şükran Günlüğü & Zen İstatistikleri
-- **Günün Duygusu (Mood Check-in):** Huzurlu, Enerjik, Kaygılı, Minnettar, Yorgun seçeneklerine göre akıllı meditasyon tavsiyesi.
-- **3 Maddelik Şükran Günlüğü:** Günlük minnettarlık notlarını yerel belleğe kaydetme.
-- **İlerleme Sayacı:** Toplam meditasyon dakikası, tamamlanan seans sayısı ve günlük seri (streak).
-- **Günün Zen Bilgelik Sözü:** Mevlana, Lao Tzu, Marcus Aurelius, Şems ve Epiktetos'tan alıntılar.
+### 🌬️ 2. İnteraktif Nefes Koçu
+- 🌙 **4-7-8 Uyku** · 📦 **Kutu Nefesi (4-4-4-4)** · 🌊 **Fizyolojik İç Çekiş (2-1-6)**
+- ⚖️ **4-4 Denge** · 🍃 **7-11 Sakinleşme** · ⚡ **Canlandırıcı Sabah Nefesi**
+
+### ✨ 3. 3D Olumlama Kartları & Kişisel Niyetler
+- 6 yaşam alanında 102 hazır olumlama + kendi kişisel olumlamalarını ekleme ve yönetme.
+- 3D derinlikli kart destesi, sağa kaydırarak favorileme, panoya kopyalama ve 1080×1920 PNG hikaye kartı olarak galeriye kaydetme / paylaşma.
+
+### 🎶 4. 8 Katmanlı Ambiyans & Ses Mikseri
+- Saf Web Audio API ile gerçek zamanlı sentezlenen 8 bağımsız ses katmanı:
+  - 🏕️ Kamp Ateşi & Çıtırtı · 🦗 Gece Cırcır Böcekleri · 🌧️ Yağmur & Akan Dere · 🍃 Orman Rüzgarı
+  - 🎹 432Hz Huzur Piyanosu · 🌊 Sakin Okyanus Dalgaları · 🔔 Tibet Şifa Çanağı · 🧠 6Hz Theta Binaural Dalgalar
+- 7 hazır şablon, ana ses çubuğu, canlı frekans görselleştirici ve geri sayımlı uyku zamanlayıcısı.
+
+### 📊 5. Profil, Haftalık Ritim & Şükran Günlüğü
+- 7 günlük farkındalık takvimi, otomatik günlük seri & en uzun seri takibi.
+- Ruh hali check-in ve tek dokunuşla önerilen seansa geçiş.
+- 3 maddelik Şükran Günlüğü + tarihli geçmiş kayıtlar ve 15 Zen bilgelik sözü.
 
 ---
 
 ## 📱 Android APK İndirme
 
-En güncel sürüm Android APK dosyasını doğrudan indirip cihazınıza yükleyebilirsiniz:
-- **Doğrudan İndirme:** [Releases sayfasından en son APK](https://github.com/mraery/huzur/releases/latest)
-- **GitHub Sürümleri:** [Releases v2.0.0](https://github.com/mraery/huzur/releases)
+En güncel sürüm Android APK dosyasını GitHub Releases üzerinden doğrudan indirip cihazınıza yükleyebilirsiniz:
+- **Son Sürüm APK İndir:** [GitHub Releases (Latest)](https://github.com/mraery/huzur/releases/latest)
 
 ---
 
-## 🚀 Projeyi Çalıştırma
+## 🚀 Projeyi Yerelde Çalıştırma & Derleme
 
 ```bash
 # Bağımlılıkları yükleyin

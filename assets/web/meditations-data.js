@@ -1,6 +1,16 @@
 /**
- * Huzur - Rehberli Meditasyonlar, Nefes Egzersizleri ve Bilgelik Veri Havuzu
+ * Huzur v3.0 - Rehberli Meditasyonlar, Nefes Teknikleri ve Zen Bilgelik Veri Havuzu
  */
+
+const MEDITATION_CATEGORIES = [
+  { id: "all", name: "Tümü", icon: "✨" },
+  { id: "uyku", name: "Uyku", icon: "🌙" },
+  { id: "stres", name: "Stres", icon: "🛡️" },
+  { id: "odak", name: "Odak", icon: "🎯" },
+  { id: "sabah", name: "Sabah", icon: "🌅" },
+  { id: "beden", name: "Beden", icon: "🫀" },
+  { id: "sefkat", name: "Şefkat", icon: "🕊️" }
+];
 
 const GUIDED_MEDITATIONS = [
   {
@@ -10,7 +20,7 @@ const GUIDED_MEDITATIONS = [
     category: "uyku",
     categoryName: "Derin Uyku",
     icon: "🌙",
-    duration: 600, // 10 dakika
+    duration: 600,
     durationText: "10 Dk",
     ambientPreset: "gece",
     gradient: "from-indigo-950 via-slate-900 to-black",
@@ -33,7 +43,7 @@ const GUIDED_MEDITATIONS = [
     category: "sabah",
     categoryName: "Sabah Uyanışı",
     icon: "🌅",
-    duration: 300, // 5 dakika
+    duration: 300,
     durationText: "5 Dk",
     ambientPreset: "piyano",
     gradient: "from-amber-950 via-orange-950 to-slate-950",
@@ -54,7 +64,7 @@ const GUIDED_MEDITATIONS = [
     category: "stres",
     categoryName: "Stres Savar",
     icon: "🛡️",
-    duration: 180, // 3 dakika
+    duration: 180,
     durationText: "3 Dk",
     ambientPreset: "yagmur",
     gradient: "from-cyan-950 via-teal-950 to-slate-950",
@@ -74,7 +84,7 @@ const GUIDED_MEDITATIONS = [
     category: "odak",
     categoryName: "Odaklanma",
     icon: "🎯",
-    duration: 420, // 7 dakika
+    duration: 420,
     durationText: "7 Dk",
     ambientPreset: "kamp",
     gradient: "from-blue-950 via-indigo-950 to-slate-950",
@@ -95,7 +105,7 @@ const GUIDED_MEDITATIONS = [
     category: "beden",
     categoryName: "Beden Taraması",
     icon: "🫀",
-    duration: 600, // 10 dakika
+    duration: 600,
     durationText: "10 Dk",
     ambientPreset: "zen",
     gradient: "from-emerald-950 via-teal-950 to-slate-950",
@@ -117,7 +127,7 @@ const GUIDED_MEDITATIONS = [
     category: "sefkat",
     categoryName: "Öz Şefkat",
     icon: "🕊️",
-    duration: 420, // 7 dakika
+    duration: 420,
     durationText: "7 Dk",
     ambientPreset: "piyano",
     gradient: "from-rose-950 via-pink-950 to-slate-950",
@@ -126,7 +136,7 @@ const GUIDED_MEDITATIONS = [
       { time: 0, text: "Elini kalbinin üzerine koy. Kalbinin sıcaklığını ve ritmini avucunun içinde hisset.", cue: "Elini kalbine koy" },
       { time: 40, text: "İçinden tekrar et: 'Ben de herkes gibi hata yapabilirim. İnsanım ve bu halimle sevilmeye layığım.'", cue: "Kendini kucakla" },
       { time: 120, text: "Kendine gösterdiğin acımasız eleştirilerin sesini kıs. Bir dostun sana gelseydi ona nasıl şefkatle yaklaşırdın?", cue: "Dost şefkati" },
-      { time: 210, text: "Şimdi kalbinden yeşil-pembe bir sevgi ışığının yayıldığını düşün. Bu ışık önce seni sarsın.", cue: "Şefkat ışığı" },
+      { time: 210, text: "Şimdi kalbinden yumuşak bir sevgi ışığının yayıldığını düşün. Bu ışık önce seni sarsın.", cue: "Şefkat ışığı" },
       { time: 300, text: "Sonra sevdiklerine, ardından tüm canlılara bu huzur ve esenlik dileğini gönder: 'Huzurlu olun, güvende olun.'", cue: "Tüm evrene sevgi" }
     ]
   },
@@ -137,7 +147,7 @@ const GUIDED_MEDITATIONS = [
     category: "odak",
     categoryName: "Denge & Güç",
     icon: "🏔️",
-    duration: 480, // 8 dakika
+    duration: 480,
     durationText: "8 Dk",
     ambientPreset: "okyanus",
     gradient: "from-slate-900 via-stone-900 to-black",
@@ -148,6 +158,66 @@ const GUIDED_MEDITATIONS = [
       { time: 150, text: "Dağın üzerinden mevsimler geçer: kar yağar, fırtınalar kopar, güneş yakar. Ama dağ daima sabırla ve dinginlikle durur.", cue: "Mevsimler geçer, dağ kalır" },
       { time: 260, text: "Hayatındaki olaylar, eleştiriler, inişler ve çıkışlar da sadece hava durumudur. Sen dağsın; hava durumu geçicidir.", cue: "Olaylar geçici, sen dağsın" },
       { time: 380, text: "Bu sarsılmaz gücü günlük hayatına da taşı. Derin bir nefes al ve dağın sessizliğini hisset.", cue: "Sarsılmaz güç" }
+    ]
+  },
+  {
+    id: "med_detox",
+    title: "Zihin Detoksu & Dijital Mola",
+    subtitle: "Ekran yorgunluğunu, bildirim karmaşasını ve bilgi yükünü 5 dakikada temizle.",
+    category: "stres",
+    categoryName: "Zihin Detoksu",
+    icon: "🌿",
+    duration: 300,
+    durationText: "5 Dk",
+    ambientPreset: "yagmur",
+    gradient: "from-teal-950 via-emerald-950 to-slate-950",
+    accentColor: "#2dd4bf",
+    steps: [
+      { time: 0, text: "Gözlerini ekrandan ayır ve nazikçe kapat. Göz kapaklarının ardındaki yumuşak karanlığa sığın.", cue: "Gözlerini dinlendir" },
+      { time: 45, text: "Bugün tükettiğin tüm mesajlar, haberler ve sesler yavaşça silinsin. Şu an yalnızca nefesin var.", cue: "Gürültüyü sustur" },
+      { time: 110, text: "Alnını, şakaklarını ve göz çevreni bilinçli olarak gevşet. Zihninde ferah bir orman esintisi hayal et.", cue: "Zihinsel ferahlık" },
+      { time: 190, text: "Her şeye anında yetişmek zorunda değilsin. Kendi hızında ve kendi merkezinde kalabilirsin.", cue: "Merkezinde kal" },
+      { time: 255, text: "Tazelenmiş, berrak ve hafif bir zihinle derin bir nefes al. Gözlerini yavaşça arala.", cue: "Berrak başlangıç" }
+    ]
+  },
+  {
+    id: "med_gratitude",
+    title: "Akşam Şükran & Kapanış",
+    subtitle: "Günü minnettarlıkla kapat, kalbini tatmin ve huzurla doldur.",
+    category: "uyku",
+    categoryName: "Akşam Şükranı",
+    icon: "✨",
+    duration: 360,
+    durationText: "6 Dk",
+    ambientPreset: "kamp",
+    gradient: "from-amber-950 via-indigo-950 to-slate-950",
+    accentColor: "#fbbf24",
+    steps: [
+      { time: 0, text: "Günün bitişini kutla. Rahat bir pozisyona geç ve kalbinin sıcaklığını hisset.", cue: "Güne teşekkür et" },
+      { time: 55, text: "Bugün seni hafifçe bile olsa gülümseten en küçük anı hatırla. O anın hissini içine çek.", cue: "Güzel bir anı hatırla" },
+      { time: 130, text: "Bugün nefes aldığın, yürüdüğün ve deneyimlediğin her şey için bedenine içten bir teşekkür et.", cue: "Bedenine şükran" },
+      { time: 215, text: "Eksik kalan ya da istediğin gibi gitmeyen ne varsa nazikçe affet ve serbest bırak.", cue: "Hafifleyerek bırak" },
+      { time: 295, text: "İçinden fısılda: 'Bugün elimden geleni yaptım. Şimdi huzurla dinlenmeyi hak ediyorum.'", cue: "Huzurlu akşamlar" }
+    ]
+  },
+  {
+    id: "med_creativity",
+    title: "Theta Dalga & Yaratıcı Akış",
+    subtitle: "6Hz Theta binaural frekanslarıyla sezgisel berraklık ve yaratıcı ilham açılımı.",
+    category: "odak",
+    categoryName: "Yaratıcı Akış",
+    icon: "🌌",
+    duration: 480,
+    durationText: "8 Dk",
+    ambientPreset: "theta",
+    gradient: "from-purple-950 via-indigo-950 to-slate-950",
+    accentColor: "#a78bfa",
+    steps: [
+      { time: 0, text: "Kulaklıklarını tak ve gözlerini kapat. Zihninin geniş ve sınırsız bir gökyüzü olduğunu hisset.", cue: "Zihnini genişlet" },
+      { time: 65, text: "Analitik düşünceleri ve eleştirel iç sesi bir kenara bırak. Merak duygusunu davet et.", cue: "Yargısız merak" },
+      { time: 160, text: "Nefesin yavaşladıkça fikirler zorlamadan, suyun yüzeyine çıkan baloncuklar gibi kendiliğinden belirir.", cue: "İlham akışı" },
+      { time: 280, text: "Çözüm bekleyen konuyu zorlamadan zihninin açık alanına bırak ve sadece izle.", cue: "Sezgisel alan" },
+      { time: 390, text: "İçinde uyanan berraklığı ve sakin yaratıcılığı koruyarak yavaşça ana dön.", cue: "İlhamla hazırsın" }
     ]
   }
 ];
@@ -161,26 +231,40 @@ const BREATHWORK_TECHNIQUES = [
     icon: "🌙",
     color: "#818cf8",
     phases: [
-      { action: "Nefes Al", duration: 4, desc: "Burnundan sakin ve derin bir nefes al" },
-      { action: "Nefesini Tut", duration: 7, desc: "Ciğerlerindeki oksijeni sakince tut" },
-      { action: "Yavaşça Ver", duration: 8, desc: "Ağzından üflercesine yavaşça bırak" }
+      { type: "inhale", action: "Nefes Al", duration: 4, desc: "Burnundan sakin ve derin bir nefes al" },
+      { type: "hold", action: "Nefesini Tut", duration: 7, desc: "Ciğerlerindeki oksijeni sakince tut" },
+      { type: "exhale", action: "Yavaşça Ver", duration: 8, desc: "Ağzından üflercesine yavaşça bırak" }
     ],
     totalCycleDuration: 19
   },
   {
     id: "breath_box",
     name: "Kutu Nefesi (Box 4-4-4-4)",
-    subtitle: "Navy SEALs askerlerinin ve cerrahların kritik anlarda panik savar odaklanma tekniği.",
+    subtitle: "Kritik anlarda paniği eriten, zihni keskinleştiren dengeli kare nefes protokolü.",
     tag: "Keskin Odak & Sükunet",
     icon: "📦",
     color: "#38bdf8",
     phases: [
-      { action: "Nefes Al", duration: 4, desc: "4 saniye boyunca burnundan dol" },
-      { action: "Nefesini Tut", duration: 4, desc: "Dolu ciğerlerle 4 saniye bekle" },
-      { action: "Nefes Ver", duration: 4, desc: "4 saniyede sakince boşalt" },
-      { action: "Boşlukta Kal", duration: 4, desc: "Boş ciğerlerle 4 saniye bekle" }
+      { type: "inhale", action: "Nefes Al", duration: 4, desc: "4 saniye boyunca burnundan dol" },
+      { type: "hold", action: "Nefesini Tut", duration: 4, desc: "Dolu ciğerlerle 4 saniye bekle" },
+      { type: "exhale", action: "Nefes Ver", duration: 4, desc: "4 saniyede sakince boşalt" },
+      { type: "rest", action: "Boşlukta Kal", duration: 4, desc: "Boş ciğerlerle 4 saniye bekle" }
     ],
     totalCycleDuration: 16
+  },
+  {
+    id: "breath_sigh",
+    name: "Fizyolojik İç Çekiş (2-1-6)",
+    subtitle: "Bilimsel olarak kalp hızını ve akut stresi en hızlı düşüren çift nefes alma tekniği.",
+    tag: "Anında Stres Düşüşü",
+    icon: "🌊",
+    color: "#06b6d4",
+    phases: [
+      { type: "inhale", action: "Derin Al", duration: 2, desc: "Burnundan derin bir nefes çek" },
+      { type: "hold", action: "Ek Nefes Al", duration: 1, desc: "Üzerine kısa bir ek nefesle doldur" },
+      { type: "exhale", action: "Uzunca Ver", duration: 6, desc: "Ağzından rahatlayarak uzun uzun bırak" }
+    ],
+    totalCycleDuration: 9
   },
   {
     id: "breath_equal",
@@ -190,34 +274,34 @@ const BREATHWORK_TECHNIQUES = [
     icon: "⚖️",
     color: "#34d399",
     phases: [
-      { action: "Nefes Al", duration: 4, desc: "Eşit hızda derin nefes al" },
-      { action: "Nefes Ver", duration: 4, desc: "Eşit hızda nefesini ver" }
+      { type: "inhale", action: "Nefes Al", duration: 4, desc: "Eşit hızda derin nefes al" },
+      { type: "exhale", action: "Nefes Ver", duration: 4, desc: "Eşit hızda nefesini ver" }
     ],
     totalCycleDuration: 8
   },
   {
     id: "breath_711",
     name: "7-11 Sakinleşme Nefesi",
-    subtitle: "Vagus sinirini uyararak kalp atış hızını düşüren ve kaygıyı eriten teknik.",
+    subtitle: "Vagus sinirini uyararak kalp atış hızını düşüren ve kaygıyı eriten derin veriş tekniği.",
     tag: "Anksiyete Giderici",
     icon: "🍃",
     color: "#2dd4bf",
     phases: [
-      { action: "Nefes Al", duration: 7, desc: "7 saniye boyunca derin al" },
-      { action: "Nefes Ver", duration: 11, desc: "11 saniye boyunca çok yavaş ver" }
+      { type: "inhale", action: "Nefes Al", duration: 7, desc: "7 saniye boyunca derin al" },
+      { type: "exhale", action: "Nefes Ver", duration: 11, desc: "11 saniye boyunca çok yavaş ver" }
     ],
     totalCycleDuration: 18
   },
   {
     id: "breath_energy",
     name: "Canlandırıcı Sabah Nefesi",
-    subtitle: "Uykulu anlarda beyne bol oksijen pompalayan hızlı enerji tekniği.",
+    subtitle: "Uykulu anlarda beyne bol oksijen pompalayan hızlı uyanış ve enerji tekniği.",
     tag: "Enerji & Canlılık",
     icon: "⚡",
     color: "#f59e0b",
     phases: [
-      { action: "Hızlı Al", duration: 2, desc: "Burnundan güçlü nefes çek" },
-      { action: "Güçlü Ver", duration: 2, desc: "Ağzından kuvvetle bırak" }
+      { type: "inhale", action: "Hızlı Al", duration: 2, desc: "Burnundan güçlü nefes çek" },
+      { type: "exhale", action: "Güçlü Ver", duration: 2, desc: "Ağzından kuvvetle bırak" }
     ],
     totalCycleDuration: 4
   }
@@ -251,12 +335,52 @@ const ZEN_WISDOM = [
   },
   {
     quote: "Sessizlik en derin cevaptır; bazen zihnin susması, en büyük aydınlanmadır.",
-    author: "Buda (Gautama Buddha)",
+    author: "Gautama Buddha",
     theme: "Farkındalık"
   },
   {
     quote: "Gönül Çalab’ın tahtı, Çalap gönüle baktı. İki cihan bedbahtı, kim gönül yıkar ise.",
     author: "Yunus Emre",
     theme: "Gönül Zenginliği"
+  },
+  {
+    quote: "Nefes aldığında yaşadığını bil; nefes verdiğinde gülümse.",
+    author: "Thich Nhat Hanh",
+    theme: "Şimdiki An"
+  },
+  {
+    quote: "Çoğu zaman gerçeklerden çok hayallerimiz yüzünden acı çekeriz.",
+    author: "Seneca",
+    theme: "Zihin Berraklığı"
+  },
+  {
+    quote: "Acele etme; doğa hiç acele etmez ama her şeyi vaktinde tamamlar.",
+    author: "Lao Tzu",
+    theme: "Sabır & Denge"
+  },
+  {
+    quote: "Işığın içeri girebilmesi için bazen yaraların açılması gerekir.",
+    author: "Mevlana Celaleddin-i Rumi",
+    theme: "Şifa"
+  },
+  {
+    quote: "Her sabah yeniden doğarız. En önemli olan bugün ne yaptığımızdır.",
+    author: "Gautama Buddha",
+    theme: "Yenilenme"
+  },
+  {
+    quote: "İçinde barış olmayan, dışarıda huzur bulamaz.",
+    author: "Yunus Emre",
+    theme: "İç Huzur"
+  },
+  {
+    quote: "Mutluluğun kalitesi, düşüncelerinin kalitesine bağlıdır.",
+    author: "Marcus Aurelius",
+    theme: "Farkındalık"
+  },
+  {
+    quote: "Yavaşlamak, hayattan geri kalmak değil; hayatı gerçekten yakalamaktır.",
+    author: "Zen Özdeyişi",
+    theme: "Dinginlik"
   }
 ];

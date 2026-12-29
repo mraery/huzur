@@ -1,4 +1,14 @@
-/* Huzur - Özel Stiller ve Animasyonlar */
+/* Huzur v3.0 - Özel Stiller, Glassmorphism ve Animasyonlar */
+
+body {
+  background-color: #060913;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.35) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(88, 28, 135, 0.3) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(13, 148, 136, 0.3) 0px, transparent 60%);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
 
 @keyframes floatOrb1 {
   0%, 100% { transform: translate(0px, 0px) scale(1); }
@@ -10,18 +20,6 @@
   50% { transform: translate(-40px, 35px) scale(1.1); }
 }
 
-@keyframes pulseGlow {
-  0%, 100% { opacity: 0.4; filter: blur(30px); }
-  50% { opacity: 0.75; filter: blur(45px); }
-}
-
-@keyframes breatheCircle {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(56, 189, 248, 0.2); }
-  40% { transform: scale(1.45); box-shadow: 0 0 50px rgba(56, 189, 248, 0.6); }
-  60% { transform: scale(1.45); box-shadow: 0 0 45px rgba(129, 140, 248, 0.5); }
-  90% { transform: scale(1); box-shadow: 0 0 20px rgba(56, 189, 248, 0.2); }
-}
-
 .animate-orb-1 {
   animation: floatOrb1 18s ease-in-out infinite;
 }
@@ -30,41 +28,43 @@
   animation: floatOrb2 22s ease-in-out infinite;
 }
 
-.breathe-animation {
-  animation: breatheCircle 16s ease-in-out infinite;
-}
-
 /* Glassmorphism efektleri */
 .glass-panel {
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(12, 19, 36, 0.78);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .glass-card {
-  background: rgba(30, 41, 59, 0.55);
+  background: rgba(24, 34, 54, 0.62);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.12);
 }
 
 .glass-button {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-button:hover {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
 }
 
 .glass-button:active {
-  transform: translateY(0);
+  transform: scale(0.96);
+}
+
+.preset-btn.preset-active {
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  background: rgba(56, 189, 248, 0.16) !important;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
 }
 
 /* Kart Destesi ve 3D Perspektif */
@@ -76,7 +76,7 @@
   user-select: none;
   touch-action: none;
   will-change: transform, opacity;
-  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.35s ease;
+  transition: transform 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.2), opacity 0.32s ease;
 }
 
 .affirmation-card.is-dragging {
@@ -85,72 +85,77 @@
 }
 
 .affirmation-card.swiped-right {
-  transform: translate3d(120vw, 30px, 0) rotate(35deg) !important;
+  transform: translate3d(125vw, 24px, 0) rotate(28deg) !important;
   opacity: 0 !important;
 }
 
 .affirmation-card.swiped-left {
-  transform: translate3d(-120vw, 30px, 0) rotate(-35deg) !important;
+  transform: translate3d(-125vw, 24px, 0) rotate(-28deg) !important;
   opacity: 0 !important;
 }
 
 /* Kart Arkası Derinlik Deste Efekti */
 .card-secondary {
-  transform: scale(0.94) translateY(24px);
-  opacity: 0.55;
-  filter: blur(1px);
+  transform: scale(0.94) translateY(18px);
+  opacity: 0.6;
   pointer-events: none;
   z-index: 10;
 }
 
 .card-tertiary {
-  transform: scale(0.88) translateY(44px);
-  opacity: 0.3;
-  filter: blur(2px);
+  transform: scale(0.88) translateY(34px);
+  opacity: 0.32;
   pointer-events: none;
   z-index: 5;
 }
 
+.card-active-layer {
+  z-index: 20;
+}
+
 /* Kaydırma Rozetleri (Swipe badges) */
-.swipe-badge-like {
+.swipe-badge {
+  position: absolute;
+  top: 22px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
   opacity: 0;
-  transform: rotate(-15deg) scale(0.8);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity 0.1s ease;
+  z-index: 30;
+}
+
+.swipe-badge-like {
+  left: 20px;
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.22);
+  border: 2px solid rgba(251, 113, 133, 0.85);
+  transform: rotate(-10deg);
 }
 
 .swipe-badge-pass {
-  opacity: 0;
-  transform: rotate(15deg) scale(0.8);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  right: 20px;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.2);
+  border: 2px solid rgba(56, 189, 248, 0.85);
+  transform: rotate(10deg);
 }
 
-/* WIDGET MODU */
-body.widget-mode {
-  background: transparent !important;
+/* Scrollbar gizleme & stilleri */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-body.widget-mode #main-container {
-  max-width: 360px !important;
-  height: 520px !important;
-  margin: auto;
-  border-radius: 28px;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-}
-
-body.widget-mode .hide-in-widget {
-  display: none !important;
-}
-
-body.widget-mode .widget-only {
-  display: flex !important;
-}
-
-/* Özel Kaydırma Çubuğu */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: rgba(15, 23, 42, 0.3);
@@ -159,13 +164,16 @@ body.widget-mode .widget-only {
   background: rgba(255, 255, 255, 0.15);
   border-radius: 9999px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
 
 /* Ses Dalgaları Görselleştirici */
 .sound-wave-bar {
-  transition: height 0.08s ease;
+  transition: height 0.09s ease;
+}
+
+/* Toast görünürlüğü */
+#huzur-toast.toast-visible {
+  opacity: 1 !important;
+  transform: translate(-50%, 6px) !important;
 }
 
 /* Sekmeler ve Navigasyon */
@@ -175,7 +183,7 @@ body.widget-mode .widget-only {
 
 .tab-pane.active {
   display: block !important;
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeIn 0.28s ease-out;
 }
 
 .tab-btn {
@@ -188,7 +196,7 @@ body.widget-mode .widget-only {
 }
 
 .tab-btn.active span:first-child {
-  transform: translateY(-2px) scale(1.2);
+  transform: translateY(-2px) scale(1.18);
   filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
 }
 
@@ -203,25 +211,30 @@ body.widget-mode .widget-only {
 
 /* Nefes Küresi Büyüme / Küçülme */
 .breath-inhale {
-  transform: scale(1.4) !important;
-  box-shadow: 0 0 60px rgba(56, 189, 248, 0.7) !important;
+  transform: scale(1.26) !important;
+  box-shadow: 0 0 55px rgba(56, 189, 248, 0.65) !important;
   border-color: #38bdf8 !important;
 }
 
 .breath-hold {
-  transform: scale(1.4) !important;
-  box-shadow: 0 0 50px rgba(129, 140, 248, 0.6) !important;
+  transform: scale(1.26) !important;
+  box-shadow: 0 0 48px rgba(129, 140, 248, 0.6) !important;
   border-color: #818cf8 !important;
 }
 
 .breath-exhale {
-  transform: scale(0.9) !important;
-  box-shadow: 0 0 25px rgba(52, 211, 153, 0.4) !important;
+  transform: scale(0.84) !important;
+  box-shadow: 0 0 24px rgba(52, 211, 153, 0.38) !important;
   border-color: #34d399 !important;
 }
 
 .breath-rest {
-  transform: scale(1.0) !important;
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.2) !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
+  transform: scale(0.92) !important;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+}
+
+/* Range slider dokunma iyileştirmesi */
+input[type="range"] {
+  height: 6px;
 }

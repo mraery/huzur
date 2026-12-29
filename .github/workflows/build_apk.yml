@@ -1,16 +1,21 @@
-name: Build Android APK
+name: Build & Release Android APK
 
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-apk-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   build:
-    name: Build APK
+    name: Build & Test Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -29,43 +34,50 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Extract version from pubspec.yaml
+        id: version
+        run: |
+          APP_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)
+          echo "app_version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag_name=v${APP_VERSION}" >> "$GITHUB_OUTPUT"
+
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build APK
+      - name: Analyze Dart code
+        run: flutter analyze
+
+      - name: Run Flutter tests
+        run: flutter test
+
+      - name: Build Release APK
         run: flutter build apk --release
 
-      - name: Rename APK
-        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/Huzur-v1.1.0-release.apk
+      - name: Prepare Release APK filenames
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/Huzur-v${{ steps.version.outputs.app_version }}-release.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/HuzurMeditasyon.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Huzur-Android-APK
-          path: build/app/outputs/flutter-apk/Huzur-v1.1.0-release.apk
+          name: Huzur-v${{ steps.version.outputs.app_version }}-Android-APK
+          path: |
+            build/app/outputs/flutter-apk/Huzur-v${{ steps.version.outputs.app_version }}-release.apk
+            build/app/outputs/flutter-apk/HuzurMeditasyon.apk
           if-no-files-found: error
 
-      - name: Create Release and Upload APK
+      - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/master')
+        if: startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/master') || startsWith(github.ref, 'refs/tags/v')
         with:
-          tag_name: v1.1.0
-          name: "✨ Huzur v1.1.0 - 100+ Günlük Olumlama (Android APK)"
-          body: |
-            ## 🌿 Huzur v1.1.0 - 100+ Günlük Olumlama & Meditasyon APK
-
-            Uygulama kütüphanesi devasa boyutta genişletildi!
-
-            ### ✨ Sürüm 1.1.0 Yenilikleri:
-            - 📚 **100+ Özenle Hazırlanmış Olumlama**: İç huzur, öz sevgi, bolluk/başarı, şükran, sağlık ve cesaret kategorilerinde 102 adet ilham verici içerik.
-            - 🎴 **3D Kaydırılabilir Kartlar**: Sağa kaydırarak favorilere ekle, sola kaydırarak sonrakine geç.
-            - 🏕️ **Huzur Verici Ortam Sesleri**: Çıtırdayan kamp ateşi, cırcır böcekleri, 432Hz meditatif piyano, akan orman deresi ve Tibet çanağı.
-            - 📸 **Instagram / Durum İçin Görsel İndirme**: Tek tıkla 1080x1350 formatında şık kart görseli kaydetme.
-            - ⏱️ **Dinginlik Zamanlayıcısı & Tibet Çanı**: 3, 5, 10, 15 dakikalık seanslar.
-            - 📱 **%100 Çevrimdışı**: İnternet bağlantısı olmadan da her yerde çalışır.
-
-            Aşağıdaki `Huzur-v1.1.0-release.apk` dosyasını telefonunuza indirip doğrudan kurabilirsiniz.
-          files: build/app/outputs/flutter-apk/Huzur-v1.1.0-release.apk
+          tag_name: ${{ steps.version.outputs.tag_name }}
+          name: "🪷 Huzur ${{ steps.version.outputs.tag_name }} - %100 Çevrimdışı Meditasyon, 8 Katmanlı Ses Mikseri & Nefes Koçu"
+          make_latest: true
+          generate_release_notes: true
+          files: |
+            build/app/outputs/flutter-apk/HuzurMeditasyon.apk
+            build/app/outputs/flutter-apk/Huzur-v${{ steps.version.outputs.app_version }}-release.apk
           draft: false
           prerelease: false
         env:

@@ -1,18 +1,16 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:huzur/main.dart';
 
 void main() {
-  testWidgets('HuzurApp smoke test', (WidgetTester tester) async {
-    // Build HuzurApp widget
+  test('HuzurApp can be instantiated as const widget', () {
     const app = HuzurApp();
-    expect(app, isNotNull);
+    expect(app, isA<StatelessWidget>());
+  });
+
+  test('MainScreen can be instantiated as const widget', () {
+    const screen = MainScreen();
+    expect(screen, isA<StatefulWidget>());
   });
 }

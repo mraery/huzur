@@ -1,7 +1,8 @@
 /**
- * Huzur - Web Audio API Ortam Sesleri Motoru
- * Harici dosya indirmesi olmadan, saf tarayıcı Web Audio API ile gerçek zamanlı
- * su akıntısı, cırcır böcekleri, kamp ateşi, meditatif piyano, okyanus ve Tibet çanağı üretir.
+ * Huzur v3.0 - 8 Katmanlı Gerçek Zamanlı Web Audio API Ses Motoru
+ * Harici ses dosyası indirmeden, %100 çevrimdışı olarak saf Web Audio API ile
+ * kamp ateşi, cırcır böcekleri, akan su, orman rüzgarı, 432Hz piyano,
+ * okyanus dalgaları, Tibet çanağı ve 6Hz Theta binaural dalgalar üretir.
  */
 
 class AmbientAudioEngine {
@@ -10,41 +11,70 @@ class AmbientAudioEngine {
     this.masterGain = null;
     this.analyser = null;
     this.isPlaying = false;
+    this.masterVolume = 0.78;
+    this.activePreset = null;
 
-    // Kanal durumları ve ses seviyeleri (0.0 - 1.0)
+    this.channelOrder = [
+      'campfire',
+      'crickets',
+      'water',
+      'wind',
+      'piano',
+      'ocean',
+      'bowl',
+      'binaural'
+    ];
+
+    this.channelMultipliers = {
+      campfire: 0.36,
+      crickets: 0.24,
+      water: 0.40,
+      wind: 0.34,
+      piano: 0.36,
+      ocean: 0.48,
+      bowl: 0.40,
+      binaural: 0.16
+    };
+
+    // Kanal ses seviyeleri (0.0 - 1.0)
     this.volumes = {
       campfire: 0.6,
       crickets: 0.5,
       water: 0.5,
+      wind: 0.45,
       piano: 0.5,
-      ocean: 0.4,
-      bowl: 0.3
+      ocean: 0.45,
+      bowl: 0.35,
+      binaural: 0.35
     };
 
     this.activeChannels = {
       campfire: false,
       crickets: false,
       water: false,
+      wind: false,
       piano: false,
       ocean: false,
-      bowl: false
+      bowl: false,
+      binaural: false
     };
 
     this.nodes = {};
+    this._sleepInterval = null;
+    this._sleepRemainingSeconds = 0;
   }
 
-  // AudioContext başlatma
   async initContext() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
 
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.setValueAtTime(0.7, this.ctx.currentTime);
+      this.masterGain.gain.setValueAtTime(this.masterVolume, this.ctx.currentTime);
 
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 64;
-      this.analyser.smoothingTimeConstant = 0.8;
+      this.analyser.smoothingTimeConstant = 0.82;
 
       this.masterGain.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
@@ -55,24 +85,45 @@ class AmbientAudioEngine {
     }
   }
 
-  // 1. KAMP ATEŞİ & ÇITIRTI (Campfire & Warm Fireplace Crackle)
-  _startCampfire() {
-    if (!this.ctx || this.nodes.campfire) return;
-
-    // Sıcak alev uğultusu (Low brown noise rumble)
-    const bufferSize = this.ctx.sampleRate * 4;
-    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const output = noiseBuffer.getChannelData(0);
+  _createBrownNoiseBuffer(durationSec, scale = 3.0) {
+    const bufferSize = this.ctx.sampleRate * durationSec;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = buffer.getChannelData(0);
     let lastOut = 0.0;
     for (let i = 0; i < bufferSize; i++) {
       const white = Math.random() * 2 - 1;
-      output[i] = (lastOut + (0.02 * white)) / 1.02;
+      output[i] = (lastOut + 0.02 * white) / 1.02;
       lastOut = output[i];
-      output[i] *= 2.8;
+      output[i] *= scale;
     }
+    return buffer;
+  }
+
+  _createPinkNoiseBuffer(durationSec) {
+    const bufferSize = this.ctx.sampleRate * durationSec;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = buffer.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+      b6 = white * 0.115926;
+    }
+    return buffer;
+  }
+
+  // 1. KAMP ATEŞİ & SICAK ÇITIRTI
+  _startCampfire() {
+    if (!this.ctx || this.nodes.campfire) return;
 
     const fireNoise = this.ctx.createBufferSource();
-    fireNoise.buffer = noiseBuffer;
+    fireNoise.buffer = this._createBrownNoiseBuffer(4, 2.8);
     fireNoise.loop = true;
 
     const fireFilter = this.ctx.createBiquadFilter();
@@ -80,20 +131,22 @@ class AmbientAudioEngine {
     fireFilter.frequency.setValueAtTime(260, this.ctx.currentTime);
 
     const fireRumbleGain = this.ctx.createGain();
-    fireRumbleGain.gain.setValueAtTime(this.volumes.campfire * 0.35, this.ctx.currentTime);
+    fireRumbleGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+    fireRumbleGain.gain.linearRampToValueAtTime(
+      this.volumes.campfire * this.channelMultipliers.campfire,
+      this.ctx.currentTime + 0.5
+    );
 
     fireNoise.connect(fireFilter);
     fireFilter.connect(fireRumbleGain);
     fireRumbleGain.connect(this.masterGain);
-
     fireNoise.start();
 
-    // Çıtırtı / Kıvılcım üreticisi (Wood Crackles & Snaps)
     const crackleInterval = setInterval(() => {
       if (!this.activeChannels.campfire || !this.ctx) return;
       this._playFireCrackle();
-      if (Math.random() > 0.6) this._playFireCrackle();
-    }, 180);
+      if (Math.random() > 0.62) this._playFireCrackle();
+    }, 185);
 
     this.nodes.campfire = {
       sources: [fireNoise],
@@ -104,9 +157,7 @@ class AmbientAudioEngine {
 
   _playFireCrackle() {
     if (!this.ctx || this.ctx.state !== 'running') return;
-    const now = this.ctx.currentTime + (Math.random() * 0.08);
-
-    // Kısa yüksek frekanslı patlama (high-Q resonant noise pop)
+    const now = this.ctx.currentTime + Math.random() * 0.08;
     const bufferSize = Math.floor(this.ctx.sampleRate * 0.035);
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -123,9 +174,9 @@ class AmbientAudioEngine {
     filter.Q.setValueAtTime(4.0, now);
 
     const gain = this.ctx.createGain();
-    const isSnap = Math.random() > 0.85; // Bazen daha tok çıtırtı
-    const amp = (isSnap ? 0.35 : 0.12) * this.volumes.campfire;
-    gain.gain.setValueAtTime(amp, now);
+    const isSnap = Math.random() > 0.85;
+    const amp = (isSnap ? 0.34 : 0.12) * this.volumes.campfire;
+    gain.gain.setValueAtTime(Math.max(0.0001, amp), now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
 
     crackle.connect(filter);
@@ -147,12 +198,15 @@ class AmbientAudioEngine {
     }
   }
 
-  // 2. CIR CIR BÖCEKLERİ (Summer Night Crickets)
+  // 2. CIRCIR BÖCEKLERİ (GECE ORMANI)
   _startCrickets() {
     if (!this.ctx || this.nodes.crickets) return;
 
     const cricketsGain = this.ctx.createGain();
-    cricketsGain.gain.setValueAtTime(this.volumes.crickets * 0.25, this.ctx.currentTime);
+    cricketsGain.gain.setValueAtTime(
+      this.volumes.crickets * this.channelMultipliers.crickets,
+      this.ctx.currentTime
+    );
     cricketsGain.connect(this.masterGain);
 
     const chirpInterval = setInterval(() => {
@@ -170,18 +224,18 @@ class AmbientAudioEngine {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     const count = 3 + Math.floor(Math.random() * 3);
-    const baseFreq = 4600 + (Math.random() * 300);
+    const baseFreq = 4500 + Math.random() * 320;
 
     for (let i = 0; i < count; i++) {
-      const startTime = now + (i * 0.065);
+      const startTime = now + i * 0.065;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
 
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(baseFreq + (Math.random() * 80), startTime);
+      osc.frequency.setValueAtTime(baseFreq + Math.random() * 80, startTime);
 
       gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.linearRampToValueAtTime(0.09, startTime + 0.015);
+      gain.gain.linearRampToValueAtTime(0.085, startTime + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.055);
 
       osc.connect(gain);
@@ -200,60 +254,53 @@ class AmbientAudioEngine {
     }
   }
 
-  // 3. SU SESİ / DERE AKINTISI (Water Stream & Droplets)
+  // 3. YAĞMUR & AKAN DERE
   _startWater() {
     if (!this.ctx || this.nodes.water) return;
 
-    const bufferSize = this.ctx.sampleRate * 5;
-    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const output = noiseBuffer.getChannelData(0);
-    let lastOut = 0.0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      output[i] = (lastOut + (0.02 * white)) / 1.02;
-      lastOut = output[i];
-      output[i] *= 3.5;
-    }
-
-    const whiteNoise = this.ctx.createBufferSource();
-    whiteNoise.buffer = noiseBuffer;
-    whiteNoise.loop = true;
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this._createBrownNoiseBuffer(5, 3.4);
+    noise.loop = true;
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(450, this.ctx.currentTime);
+    filter.frequency.setValueAtTime(480, this.ctx.currentTime);
 
     const lfo = this.ctx.createOscillator();
-    lfo.frequency.setValueAtTime(0.3, this.ctx.currentTime);
+    lfo.frequency.setValueAtTime(0.28, this.ctx.currentTime);
     const lfoGain = this.ctx.createGain();
-    lfoGain.gain.setValueAtTime(150, this.ctx.currentTime);
+    lfoGain.gain.setValueAtTime(140, this.ctx.currentTime);
     lfo.connect(lfoGain);
     lfoGain.connect(filter.frequency);
 
     const bandpass = this.ctx.createBiquadFilter();
     bandpass.type = 'bandpass';
-    bandpass.frequency.setValueAtTime(800, this.ctx.currentTime);
-    bandpass.Q.setValueAtTime(2.0, this.ctx.currentTime);
+    bandpass.frequency.setValueAtTime(860, this.ctx.currentTime);
+    bandpass.Q.setValueAtTime(1.8, this.ctx.currentTime);
 
     const waterGain = this.ctx.createGain();
-    waterGain.gain.setValueAtTime(this.volumes.water * 0.4, this.ctx.currentTime);
+    waterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+    waterGain.gain.linearRampToValueAtTime(
+      this.volumes.water * this.channelMultipliers.water,
+      this.ctx.currentTime + 0.6
+    );
 
-    whiteNoise.connect(filter);
+    noise.connect(filter);
     filter.connect(bandpass);
     bandpass.connect(waterGain);
     filter.connect(waterGain);
     waterGain.connect(this.masterGain);
 
-    whiteNoise.start();
+    noise.start();
     lfo.start();
 
     const dropInterval = setInterval(() => {
       if (!this.activeChannels.water || !this.ctx) return;
-      if (Math.random() > 0.4) this._playWaterDrop();
-    }, 1800);
+      if (Math.random() > 0.42) this._playWaterDrop();
+    }, 1750);
 
     this.nodes.water = {
-      sources: [whiteNoise, lfo],
+      sources: [noise, lfo],
       gain: waterGain,
       interval: dropInterval
     };
@@ -267,11 +314,11 @@ class AmbientAudioEngine {
 
     const baseFreq = 900 + Math.random() * 800;
     osc.frequency.setValueAtTime(baseFreq, now);
-    osc.frequency.exponentialRampToValueAtTime(baseFreq + 400, now + 0.12);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq + 380, now + 0.12);
 
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(this.volumes.water * 0.08, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(Math.max(0.0002, this.volumes.water * 0.08), now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
 
     osc.connect(gain);
     gain.connect(this.masterGain);
@@ -291,7 +338,58 @@ class AmbientAudioEngine {
     }
   }
 
-  // 4. MEDİTATİF PİYANO (432Hz Ambient Piano)
+  // 4. ORMAN RÜZGARI & YAPRAK HIŞIRTISI (YENİ)
+  _startWind() {
+    if (!this.ctx || this.nodes.wind) return;
+
+    const pinkNoise = this.ctx.createBufferSource();
+    pinkNoise.buffer = this._createPinkNoiseBuffer(6);
+    pinkNoise.loop = true;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(520, this.ctx.currentTime);
+    filter.Q.setValueAtTime(1.4, this.ctx.currentTime);
+
+    // Yavaş nefes gibi esen rüzgar modülasyonu (240 Hz - 800 Hz arası güvenli aralık)
+    const lfo = this.ctx.createOscillator();
+    lfo.frequency.setValueAtTime(0.085, this.ctx.currentTime);
+    const lfoGain = this.ctx.createGain();
+    lfoGain.gain.setValueAtTime(260, this.ctx.currentTime);
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+
+    const windGain = this.ctx.createGain();
+    windGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+    windGain.gain.linearRampToValueAtTime(
+      this.volumes.wind * this.channelMultipliers.wind,
+      this.ctx.currentTime + 0.8
+    );
+
+    pinkNoise.connect(filter);
+    filter.connect(windGain);
+    windGain.connect(this.masterGain);
+
+    pinkNoise.start();
+    lfo.start();
+
+    this.nodes.wind = {
+      sources: [pinkNoise, lfo],
+      gain: windGain
+    };
+  }
+
+  _stopWind() {
+    if (this.nodes.wind) {
+      this.nodes.wind.sources.forEach(s => {
+        try { s.stop(); s.disconnect(); } catch (e) {}
+      });
+      if (this.nodes.wind.gain) this.nodes.wind.gain.disconnect();
+      this.nodes.wind = null;
+    }
+  }
+
+  // 5. MEDİTATİF 432Hz PİYANO
   _startPiano() {
     if (!this.ctx || this.nodes.piano) return;
 
@@ -301,20 +399,23 @@ class AmbientAudioEngine {
     feedback.gain.setValueAtTime(0.42, this.ctx.currentTime);
     const delayFilter = this.ctx.createBiquadFilter();
     delayFilter.type = 'lowpass';
-    delayFilter.frequency.setValueAtTime(1600, this.ctx.currentTime);
+    delayFilter.frequency.setValueAtTime(1550, this.ctx.currentTime);
 
     delay.connect(feedback);
     feedback.connect(delayFilter);
     delayFilter.connect(delay);
 
     const pianoGain = this.ctx.createGain();
-    pianoGain.gain.setValueAtTime(this.volumes.piano * 0.35, this.ctx.currentTime);
+    pianoGain.gain.setValueAtTime(
+      this.volumes.piano * this.channelMultipliers.piano,
+      this.ctx.currentTime
+    );
 
     delay.connect(pianoGain);
     pianoGain.connect(this.masterGain);
 
     const chordProgressions = [
-      [256.87, 323.63, 384.87, 484.90], // Cmaj7
+      [256.87, 323.63, 384.87, 484.90], // Cmaj7 (432Hz akort)
       [216.00, 256.87, 323.63, 484.90], // Am9
       [171.43, 216.00, 256.87, 323.63], // Fmaj7
       [192.43, 256.87, 288.33, 384.87], // Gsus4
@@ -359,7 +460,7 @@ class AmbientAudioEngine {
     osc2.frequency.setValueAtTime(freq * 2, now);
 
     noteGain.gain.setValueAtTime(0.0001, now);
-    noteGain.gain.linearRampToValueAtTime(0.09, now + 0.08);
+    noteGain.gain.linearRampToValueAtTime(0.085, now + 0.08);
     noteGain.gain.exponentialRampToValueAtTime(0.02, now + 1.2);
     noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.5);
 
@@ -384,34 +485,32 @@ class AmbientAudioEngine {
     }
   }
 
-  // 5. OKYANUS DALGALARI (Ocean Waves)
+  // 6. SAKİN OKYANUS DALGALARI (DÜZELTİLMİŞ GÜVENLİ FİLTRE MODÜLASYONU)
   _startOcean() {
     if (!this.ctx || this.nodes.ocean) return;
 
-    const bufferSize = this.ctx.sampleRate * 6;
-    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const output = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      output[i] = (Math.random() * 2 - 1) * 0.5;
-    }
-
     const noise = this.ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
+    noise.buffer = this._createPinkNoiseBuffer(6);
     noise.loop = true;
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(250, this.ctx.currentTime);
+    // Güvenli merkez frekans (420 Hz ± 220 Hz => 200-640 Hz, asla negatif olmaz)
+    filter.frequency.setValueAtTime(420, this.ctx.currentTime);
 
     const lfo = this.ctx.createOscillator();
-    lfo.frequency.setValueAtTime(0.1, this.ctx.currentTime);
+    lfo.frequency.setValueAtTime(0.11, this.ctx.currentTime);
     const lfoGain = this.ctx.createGain();
-    lfoGain.gain.setValueAtTime(320, this.ctx.currentTime);
+    lfoGain.gain.setValueAtTime(220, this.ctx.currentTime);
     lfo.connect(lfoGain);
     lfoGain.connect(filter.frequency);
 
     const oceanGain = this.ctx.createGain();
-    oceanGain.gain.setValueAtTime(this.volumes.ocean * 0.5, this.ctx.currentTime);
+    oceanGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+    oceanGain.gain.linearRampToValueAtTime(
+      this.volumes.ocean * this.channelMultipliers.ocean,
+      this.ctx.currentTime + 0.8
+    );
 
     noise.connect(filter);
     filter.connect(oceanGain);
@@ -436,12 +535,15 @@ class AmbientAudioEngine {
     }
   }
 
-  // 6. TİBET ÇANAĞI & ŞİFALI FREKANS
+  // 7. TİBET ŞİFA ÇANAĞI (SINGING BOWL)
   _startBowl() {
     if (!this.ctx || this.nodes.bowl) return;
 
     const bowlGain = this.ctx.createGain();
-    bowlGain.gain.setValueAtTime(this.volumes.bowl * 0.4, this.ctx.currentTime);
+    bowlGain.gain.setValueAtTime(
+      this.volumes.bowl * this.channelMultipliers.bowl,
+      this.ctx.currentTime
+    );
     bowlGain.connect(this.masterGain);
 
     const playBowl = () => {
@@ -491,9 +593,58 @@ class AmbientAudioEngine {
     }
   }
 
+  // 8. 432Hz / 6Hz THETA BİNAURAL DALGALAR (YENİ - DERİN MEDİTASYON & UYKU)
+  _startBinaural() {
+    if (!this.ctx || this.nodes.binaural) return;
+
+    const oscLeft = this.ctx.createOscillator();
+    const oscRight = this.ctx.createOscillator();
+    const merger = this.ctx.createChannelMerger(2);
+
+    // Sol kulak 216 Hz, Sağ kulak 222 Hz => Beyinde 6 Hz Theta huzur ritmi
+    oscLeft.type = 'sine';
+    oscLeft.frequency.setValueAtTime(216.0, this.ctx.currentTime);
+
+    oscRight.type = 'sine';
+    oscRight.frequency.setValueAtTime(222.0, this.ctx.currentTime);
+
+    const binauralGain = this.ctx.createGain();
+    binauralGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+    binauralGain.gain.linearRampToValueAtTime(
+      this.volumes.binaural * this.channelMultipliers.binaural,
+      this.ctx.currentTime + 1.2
+    );
+
+    oscLeft.connect(merger, 0, 0);
+    oscRight.connect(merger, 0, 1);
+    merger.connect(binauralGain);
+    binauralGain.connect(this.masterGain);
+
+    oscLeft.start();
+    oscRight.start();
+
+    this.nodes.binaural = {
+      sources: [oscLeft, oscRight],
+      gain: binauralGain,
+      merger: merger
+    };
+  }
+
+  _stopBinaural() {
+    if (this.nodes.binaural) {
+      this.nodes.binaural.sources.forEach(s => {
+        try { s.stop(); s.disconnect(); } catch (e) {}
+      });
+      if (this.nodes.binaural.merger) this.nodes.binaural.merger.disconnect();
+      if (this.nodes.binaural.gain) this.nodes.binaural.gain.disconnect();
+      this.nodes.binaural = null;
+    }
+  }
+
   // Kanal Aç / Kapat
   async toggleChannel(channelName) {
     await this.initContext();
+    this.activePreset = null;
     this.activeChannels[channelName] = !this.activeChannels[channelName];
 
     if (this.activeChannels[channelName]) {
@@ -522,9 +673,11 @@ class AmbientAudioEngine {
       case 'campfire': this._startCampfire(); break;
       case 'crickets': this._startCrickets(); break;
       case 'water': this._startWater(); break;
+      case 'wind': this._startWind(); break;
       case 'piano': this._startPiano(); break;
       case 'ocean': this._startOcean(); break;
       case 'bowl': this._startBowl(); break;
+      case 'binaural': this._startBinaural(); break;
     }
   }
 
@@ -533,26 +686,31 @@ class AmbientAudioEngine {
       case 'campfire': this._stopCampfire(); break;
       case 'crickets': this._stopCrickets(); break;
       case 'water': this._stopWater(); break;
+      case 'wind': this._stopWind(); break;
       case 'piano': this._stopPiano(); break;
       case 'ocean': this._stopOcean(); break;
       case 'bowl': this._stopBowl(); break;
+      case 'binaural': this._stopBinaural(); break;
     }
   }
 
   setChannelVolume(channelName, value) {
-    this.volumes[channelName] = parseFloat(value);
+    const numVal = Math.max(0, Math.min(1, parseFloat(value) || 0));
+    this.volumes[channelName] = numVal;
     if (this.nodes[channelName] && this.nodes[channelName].gain && this.ctx) {
-      let multiplier = 0.35;
-      if (channelName === 'crickets') multiplier = 0.25;
-      if (channelName === 'water') multiplier = 0.4;
-      if (channelName === 'campfire') multiplier = 0.35;
-      this.nodes[channelName].gain.gain.setValueAtTime(this.volumes[channelName] * multiplier, this.ctx.currentTime);
+      const multiplier = this.channelMultipliers[channelName] || 0.35;
+      this.nodes[channelName].gain.gain.setTargetAtTime(
+        numVal * multiplier,
+        this.ctx.currentTime,
+        0.06
+      );
     }
   }
 
   setMasterVolume(val) {
+    this.masterVolume = Math.max(0, Math.min(1, parseFloat(val) || 0));
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setValueAtTime(parseFloat(val), this.ctx.currentTime);
+      this.masterGain.gain.setTargetAtTime(this.masterVolume, this.ctx.currentTime, 0.06);
     }
   }
 
@@ -560,38 +718,193 @@ class AmbientAudioEngine {
   async applyPreset(presetName) {
     await this.initContext();
     const presets = {
-      kamp: { campfire: 0.8, crickets: 0.4, water: 0.0, piano: 0.2, ocean: 0.0, bowl: 0.0, active: ['campfire', 'crickets'] },
-      gece: { campfire: 0.3, crickets: 0.8, water: 0.2, piano: 0.35, ocean: 0.0, bowl: 0.0, active: ['crickets', 'piano'] },
-      yagmur: { campfire: 0.0, crickets: 0.0, water: 0.85, piano: 0.5, ocean: 0.2, bowl: 0.0, active: ['water', 'piano'] },
-      piyano: { campfire: 0.0, crickets: 0.1, water: 0.2, piano: 0.85, ocean: 0.0, bowl: 0.2, active: ['piano'] },
-      okyanus: { campfire: 0.0, crickets: 0.0, water: 0.1, piano: 0.3, ocean: 0.8, bowl: 0.2, active: ['ocean', 'piano'] },
-      zen: { campfire: 0.0, crickets: 0.1, water: 0.3, piano: 0.45, ocean: 0.0, bowl: 0.7, active: ['bowl', 'water', 'piano'] },
-      sessiz: { campfire: 0.0, crickets: 0.0, water: 0.0, piano: 0.0, ocean: 0.0, bowl: 0.0, active: [] }
+      kamp: {
+        campfire: 0.8, crickets: 0.45, water: 0.0, wind: 0.35, piano: 0.2, ocean: 0.0, bowl: 0.0, binaural: 0.0,
+        active: ['campfire', 'crickets', 'wind']
+      },
+      gece: {
+        campfire: 0.25, crickets: 0.75, water: 0.15, wind: 0.4, piano: 0.38, ocean: 0.0, bowl: 0.0, binaural: 0.3,
+        active: ['crickets', 'wind', 'piano', 'binaural']
+      },
+      yagmur: {
+        campfire: 0.0, crickets: 0.0, water: 0.85, wind: 0.45, piano: 0.48, ocean: 0.0, bowl: 0.0, binaural: 0.0,
+        active: ['water', 'wind', 'piano']
+      },
+      piyano: {
+        campfire: 0.0, crickets: 0.0, water: 0.2, wind: 0.25, piano: 0.85, ocean: 0.0, bowl: 0.0, binaural: 0.0,
+        active: ['piano', 'wind']
+      },
+      okyanus: {
+        campfire: 0.0, crickets: 0.0, water: 0.0, wind: 0.3, piano: 0.3, ocean: 0.82, bowl: 0.0, binaural: 0.0,
+        active: ['ocean', 'wind', 'piano']
+      },
+      zen: {
+        campfire: 0.0, crickets: 0.0, water: 0.35, wind: 0.2, piano: 0.35, ocean: 0.0, bowl: 0.7, binaural: 0.35,
+        active: ['bowl', 'water', 'binaural']
+      },
+      theta: {
+        campfire: 0.0, crickets: 0.0, water: 0.0, wind: 0.35, piano: 0.4, ocean: 0.0, bowl: 0.0, binaural: 0.7,
+        active: ['binaural', 'piano', 'wind']
+      },
+      sessiz: {
+        campfire: 0, crickets: 0, water: 0, wind: 0, piano: 0, ocean: 0, bowl: 0, binaural: 0,
+        active: []
+      }
     };
 
     const target = presets[presetName];
     if (!target) return;
 
-    ['campfire', 'crickets', 'water', 'piano', 'ocean', 'bowl'].forEach(ch => {
+    this.activePreset = presetName === 'sessiz' ? null : presetName;
+    this.channelOrder.forEach(ch => {
       this.setChannelVolume(ch, target[ch]);
       this.setChannelState(ch, target.active.includes(ch));
     });
   }
 
-  // Hepsini Durdur / Başlat (Varsayılan: Kamp ateşi & Cırcır böceği & Piyano)
+  stopAll() {
+    this.activePreset = null;
+    this.channelOrder.forEach(ch => this.setChannelState(ch, false));
+  }
+
   async toggleAll() {
     await this.initContext();
     if (this.isPlaying) {
-      ['campfire', 'crickets', 'water', 'piano', 'ocean', 'bowl'].forEach(ch => this.setChannelState(ch, false));
+      this.stopAll();
     } else {
-      this.setChannelState('campfire', true);
-      this.setChannelState('crickets', true);
-      this.setChannelState('piano', true);
+      await this.applyPreset('kamp');
     }
+  }
+
+  getActiveChannelCount() {
+    return this.channelOrder.filter(ch => this.activeChannels[ch]).length;
   }
 
   _updateOverallPlayingState() {
     this.isPlaying = Object.values(this.activeChannels).some(v => v === true);
+  }
+
+  // Meditasyon & Zamanlayıcı Çanı (Zen Gong)
+  async strikeBell() {
+    await this.initContext();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const freqs = [384.0, 432.0, 576.0, 864.0, 1152.0];
+    const amplitudes = [0.32, 0.42, 0.22, 0.11, 0.05];
+
+    freqs.forEach((f, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(amplitudes[idx], now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 6.2);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc.start(now);
+      osc.stop(now + 6.5);
+    });
+  }
+
+  // Adım geçişi için yumuşak kristal çan
+  async playStepChime() {
+    await this.initContext();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(648.0, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc.start(now);
+    osc.stop(now + 1.9);
+  }
+
+  // Nefes fazı geçişleri için yumuşak sesli işaret
+  async playBreathCue(type) {
+    await this.initContext();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    if (type === 'inhale') {
+      osc.frequency.setValueAtTime(324, now);
+      osc.frequency.exponentialRampToValueAtTime(432, now + 0.45);
+    } else if (type === 'hold') {
+      osc.frequency.setValueAtTime(486, now);
+    } else if (type === 'exhale') {
+      osc.frequency.setValueAtTime(432, now);
+      osc.frequency.exponentialRampToValueAtTime(288, now + 0.55);
+    } else {
+      osc.frequency.setValueAtTime(256, now);
+    }
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc.start(now);
+    osc.stop(now + 0.8);
+  }
+
+  // Canlı geri sayımlı Uyku Zamanlayıcısı (kademeli fade-out)
+  setSleepTimer(minutes, onFinish, onTick) {
+    this.cancelSleepTimer();
+    if (!minutes || minutes <= 0) {
+      if (onTick) onTick(0);
+      return;
+    }
+
+    this._sleepRemainingSeconds = minutes * 60;
+    if (onTick) onTick(this._sleepRemainingSeconds);
+
+    this._sleepInterval = setInterval(() => {
+      this._sleepRemainingSeconds--;
+      if (onTick) onTick(Math.max(0, this._sleepRemainingSeconds));
+
+      if (this._sleepRemainingSeconds <= 0) {
+        this.cancelSleepTimer();
+        if (this.masterGain && this.ctx) {
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+          this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 4.5);
+        }
+        setTimeout(() => {
+          this.stopAll();
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setValueAtTime(this.masterVolume, this.ctx.currentTime);
+          }
+          if (onFinish) onFinish();
+        }, 4800);
+      }
+    }, 1000);
+  }
+
+  cancelSleepTimer() {
+    if (this._sleepInterval) {
+      clearInterval(this._sleepInterval);
+      this._sleepInterval = null;
+    }
+    this._sleepRemainingSeconds = 0;
   }
 
   getVisualizerData() {
